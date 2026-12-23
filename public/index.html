@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PulseDesk</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>PulseDesk</h1>
+      <p class="conn" aria-live="polite">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">Connecting</span>
+      </p>
+      <p class="note">Demo mode. Authentication is disabled.</p>
+    </header>
+
+    <section class="kpis" aria-label="Queue summary">
+      <div class="kpi">
+        <span class="kpi-label">Pending</span>
+        <span class="kpi-value" id="kpiPending">-</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Processing</span>
+        <span class="kpi-value" id="kpiProcessing">-</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Processed</span>
+        <span class="kpi-value" id="kpiProcessed">-</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">DLQ</span>
+        <span class="kpi-value" id="kpiDlq">-</span>
+      </div>
+    </section>
+
+    <main>
+      <div class="col">
+        <section class="panel send" aria-labelledby="send-title">
+          <h2 id="send-title">Send event</h2>
+
+          <div class="presets" role="group" aria-label="Quick test presets">
+            <p class="meta presets-title">Quick presets (each one sends immediately)</p>
+            <div class="preset-grid">
+              <button type="button" class="secondary" data-preset="normal">Normal order</button>
+              <button type="button" class="secondary" data-preset="dlq">Fail -> DLQ</button>
+              <button type="button" class="secondary" data-preset="always">Always fail</button>
+              <button type="button" class="secondary" data-preset="resend">Resend last</button>
+              <button type="button" class="secondary" data-preset="conflict">Key conflict</button>
+            </div>
+            <p class="meta">
+              Fail -> DLQ succeeds after a replay. Resend last returns 200 and Key conflict returns 422.
+            </p>
+          </div>
+
+          <form id="eventForm" novalidate>
+            <label for="type">Type</label>
+            <input id="type" type="text" value="order.created" autocomplete="off" maxlength="100" />
+
+            <label for="source">Source</label>
+            <input id="source" type="text" value="web" autocomplete="off" maxlength="100" />
+
+            <label for="payload">Payload (JSON object)</label>
+            <textarea id="payload" rows="3" spellcheck="false">{"orderId": 1001}</textarea>
+
+            <label for="failure">Simulate failure</label>
+            <select id="failure">
+              <option value="">None</option>
+              <option value="true">Fail until replayed from the DLQ</option>
+              <option value="always">Always fail</option>
+            </select>
+
+            <label for="key">Idempotency-Key</label>
+            <div class="row">
+              <input id="key" type="text" autocomplete="off" maxlength="128" />
+              <button type="button" id="newKey" class="secondary">New key</button>
+            </div>
+
+            <button type="submit" id="send">Send event</button>
+          </form>
+          <pre id="result" class="result" aria-live="polite"></pre>
+        </section>
+
+        <section class="panel dlq" aria-labelledby="dlq-title">
+          <h2 id="dlq-title">Dead letter queue</h2>
+          <p id="dlqMessage" class="meta" aria-live="polite"></p>
+          <ul id="dlq" class="list"></ul>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="panel events" aria-labelledby="events-title">
+          <h2 id="events-title">Events</h2>
+          <div class="pills" id="eventFilters" role="group" aria-label="Filter events by status">
+            <button type="button" class="pill" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="pill" data-filter="pending" aria-pressed="false">Pending</button>
+            <button type="button" class="pill" data-filter="processing" aria-pressed="false">Processing</button>
+            <button type="button" class="pill" data-filter="processed" aria-pressed="false">Processed</button>
+            <button type="button" class="pill" data-filter="dead" aria-pressed="false">Dead</button>
+          </div>
+          <label for="search" class="sr-only">Search events by key or type</label>
+          <input id="search" type="search" placeholder="Search by key or type" autocomplete="off" />
+          <p class="meta" id="eventCount" aria-live="polite"></p>
+          <ul id="events" class="list"></ul>
+        </section>
+
+        <section class="panel audit" aria-labelledby="audit-title">
+          <h2 id="audit-title">Audit log</h2>
+          <div class="pills" id="auditFilters" role="group" aria-label="Filter audit log by action">
+            <button type="button" class="pill" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="pill" data-filter="ingest" aria-pressed="false">ingest</button>
+            <button type="button" class="pill" data-filter="replay" aria-pressed="false">replay</button>
+            <button type="button" class="pill" data-filter="dlq_replay" aria-pressed="false">dlq_replay</button>
+          </div>
+          <ul id="audit" class="list"></ul>
+        </section>
+      </div>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
