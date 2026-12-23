@@ -1,5 +1,7 @@
 # PulseDesk
 
+https://pulsedesk-event-engine.onrender.com/
+
 Event ingestion service with idempotent writes, a MongoDB-backed worker with retries, a dead letter queue, an audit log and a small live dashboard.
 
 **Demo mode: authentication is disabled.** There is no login, no register route and no access control. Anyone who can reach the server can send events, replay the DLQ and read the audit log. Do not put real data on a public deployment.
